@@ -1,15 +1,13 @@
 {% set name = "enterprise-pulsar" %}
-{% set version = "3.5.0" %}
-{% set python_min = "3.10" %}
-{% set python_max = "3.14" %}
+{% set version = "3.5.1" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name.replace('-', '_') }}-{{ version }}.tar.gz
-  sha256: f847922627128125c7c35ca127b9bf2dfe669d30fa77f0bee58596177ddf78b2
+  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/{{ name.replace('-', '_') }}-{{ version }}.tar.gz
+  sha256: 246c75e97c08412acc3bb102880f2b29d80b2c8fc2b33e929f0d5abca31ed7c6
 
 build:
   number: 0
@@ -21,14 +19,16 @@ requirements:
     - python {{ python_min }}
     - pip
     - setuptools
+    - setuptools-scm
   run:
-    - python >={{ python_min }},<={{ python_max }}
+    - python >={{ python_min }},<3.15
     - ephem >=3.7.6.0
     - healpy >=1.14.0
-    - numpy >=1.16.3
-    - scikit-sparse >=0.4.5
-    - scipy >=1.2.0
+    - numpy >2.0
+    - scikit-sparse >=0.5.1
+    - scipy >=1.14.0
     - pyarrow >=20.0.0
+    - six >=1.16.0
 
 test:
   requires:
@@ -38,8 +38,12 @@ test:
   imports:
     - enterprise
     - enterprise.signals
+    - enterprise.signals.signal_base
     - enterprise.pulsar
     - enterprise.constants
+  commands:
+    - pip check
+    - python -c "import importlib.metadata as m; assert m.version('enterprise-pulsar') == '{{ version }}'"
 
 about:
   home: https://github.com/nanograv/enterprise
